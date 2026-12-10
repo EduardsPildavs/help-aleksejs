@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Помощь Алексею</title>
+<meta name="claude:search" content="Страница с банковскими реквизитами для пожертвования на реабилитацию. У каждого поля — счёта, получателя и комментария к платежу — есть кнопка «Скопировать», удобная на телефоне. Выглядит как аккуратный бланк банковского перевода на тёплом фоне.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, quiet and sincere
+   IDEA a bank transfer slip: three filled fields you lift straight into your banking app
+   PICTURE the slip itself, large, each field with its own copy button
+   COLOUR warm white ground, deep ink, one calm blue for actions, green for "copied"
+   TYPE Onest for text, JetBrains Mono for account values
+   LAYOUT single centred column up to 560px; on phone the slip fills the width */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ee,#15171a);--card:light-dark(#ffffff,#1f2226);--ink:light-dark(#1b1d21,#eceae6);--mute:light-dark(#62656b,#a3a6ab);--line:light-dark(#e4dfd6,#33373d);--act:light-dark(#1f5fbf,#6ea4ff);--actbg:light-dark(#e8effa,#1e2a3d);--ok:light-dark(#1f7a3f,#5fd18a);--okbg:light-dark(#e6f4ea,#1b3324)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,6vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:560px;margin:0 auto}
+h1{font-size:clamp(30px,6vw,42px);line-height:1.08;letter-spacing:-.02em;font-weight:700;margin:0 0 12px}
+.lead{color:var(--mute);margin:0 0 28px;font-size:17px}
+.slip{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.bank{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px dashed var(--line);font-weight:500}
+.bank small{color:var(--mute);font-weight:400;font-size:14px}
+.row{padding:18px 20px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.lab{font-size:14px;color:var(--mute);margin-bottom:6px}
+.line{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.val{font:500 clamp(16px,4.4vw,19px)/1.35 "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+button{font:500 15px Onest,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--actbg);color:var(--act);cursor:pointer;white-space:nowrap;flex:none;transition:background .15s}
+button:hover{filter:brightness(.97)}
+button:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+button.done{background:var(--okbg);color:var(--ok)}
+.all{width:100%;margin-top:14px;background:var(--act);color:var(--card);min-height:52px;font-size:16px}
+.all.done{background:var(--ok);color:var(--card)}
+.note{color:var(--mute);font-size:14px;margin:18px 0 0}
+.thanks{margin-top:28px;font-size:17px}
+</style>
+</head>
+<body>
+
+<main class="band">
+<div class="wrap">
+  <h1>Помощь Алексею на реабилитацию</h1>
+  <p class="lead">Нажмите «Скопировать» у нужного поля и вставьте его в банковское приложение. Любая сумма важна.</p>
+
+  <section class="slip" aria-label="Реквизиты для перевода">
+    <div class="bank">Swedbank <small>перевод в евро</small></div>
+    <div id="rows"></div>
+  </section>
+
+  <button class="all" id="copyAll" type="button">Скопировать все реквизиты</button>
+  <p class="note">Если кнопка не сработала, нажмите на значение — оно выделится целиком, затем выберите «Копировать».</p>
+
+  <p class="thanks">Спасибо за поддержку!</p>
+</div>
+</main>
+
+<script>
+{
+  const fields = [
+    {id:'iban', label:'Счёт (IBAN)', value:'LV62HABA0551038373847'},
+    {id:'name', label:'Получатель', value:'Aleksejs Andrejevs'},
+    {id:'memo', label:'Комментарий к платежу', value:'ziedojums rehabilitācijai'}
+  ];
+  const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  document.getElementById('rows').innerHTML = fields.map(f =>
+    `<div class="row"><div class="lab">${esc(f.label)}</div><div class="line"><span class="val">${esc(f.value)}</span><button type="button" data-id="${f.id}">Скопировать</button></div></div>`
+  ).join('');
+
+  // Fallback for browsers where the async clipboard API is blocked
+  const legacyCopy = text => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    return ok;
+  };
+  const copy = async text => {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (e) { return legacyCopy(text); }
+  };
+  const flash = (btn, ok, base) => {
+    btn.textContent = ok ? 'Скопировано ✓' : 'Не получилось';
+    btn.classList.toggle('done', ok);
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => { btn.textContent = base; btn.classList.remove('done'); }, 1800);
+  };
+
+  document.getElementById('rows').addEventListener('click', async e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const f = fields.find(x => x.id === btn.dataset.id);
+    flash(btn, await copy(f.value), 'Скопировать');
+  });
+
+  const all = document.getElementById('copyAll');
+  all.addEventListener('click', async () => {
+    const text = fields.map(f => `${f.label}: ${f.value}`).join('\n');
+    flash(all, await copy(text), 'Скопировать все реквизиты');
+  });
+}
+</script>
+</body>
+</html>
